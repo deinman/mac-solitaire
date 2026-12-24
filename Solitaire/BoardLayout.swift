@@ -5,6 +5,9 @@ import SwiftUI
 struct CardPlacement: Identifiable {
     var card: Card
     var isFaceUp: Bool
+    var pile: Pile
+    /// How many cards come along when this one is picked up: itself and everything on top of it.
+    var runLength: Int
     var origin: CGPoint
     var zIndex: Double
     /// Cards buried in a stack don't cast shadows, which would otherwise pile up into a dark smear.
@@ -56,27 +59,67 @@ struct BoardLayout {
         CGPoint(x: leading + CGFloat(column) * (cardSize.width + columnGap), y: y)
     }
 
+    // MARK: Hit testing
+
+    func frame(of placement: CardPlacement) -> CGRect {
+        CGRect(origin: placement.origin, size: cardSize)
+    }
+
+    /// The frontmost card at a point.
+    func card(at point: CGPoint, on board: Board) -> CardPlacement? {
+        placements(for: board).last { frame(of: $0).contains(point) }
+    }
+
+    func isStock(at point: CGPoint) -> Bool {
+        CGRect(origin: origin(of: .stock), size: cardSize).contains(point)
+    }
+
+    /// Where cards dropped with the first one at `rect` should go: the legal pile it covers most.
+    /// Returns nil if it covers its own pile more, as when a drag barely moves.
+    func dropTarget(for rect: CGRect, from source: Pile, count: Int, in game: Game) -> Pile? {
+        func overlap(with pile: Pile) -> CGFloat {
+            let shared = rect.intersection(area(of: pile, on: game.board))
+            return shared.isNull ? 0 : shared.width * shared.height
+        }
+        let target = Pile.dropTargets
+            .filter { game.isLegal(.cards(from: source, count: count, to: $0)) }
+            .max { overlap(with: $0) < overlap(with: $1) }
+        guard let target, overlap(with: target) > overlap(with: source) else { return nil }
+        return target
+    }
+
+    /// The area covered by a pile, or its empty slot.
+    private func area(of pile: Pile, on board: Board) -> CGRect {
+        placements(for: board)
+            .filter { $0.pile == pile }
+            .map(frame(of:))
+            .reduce(CGRect(origin: origin(of: pile), size: cardSize)) { $0.union($1) }
+    }
+
     // MARK: Cards
 
     func placements(for board: Board) -> [CardPlacement] {
-        var placements = stack(board.stock, at: origin(of: .stock), isFaceUp: false)
+        var placements = stack(board.stock, in: .stock, isFaceUp: false)
         placements += waste(board)
         for (index, cards) in board.foundations.enumerated() {
-            placements += stack(cards, at: origin(of: .foundation(index)), isFaceUp: true)
+            placements += stack(cards, in: .foundation(index), isFaceUp: true)
         }
         for (index, column) in board.tableau.enumerated() {
-            placements += tableau(column, at: origin(of: .tableau(index)))
+            placements += tableau(column, in: .tableau(index))
         }
         return placements
     }
 
     /// A squared-off pile that looks slightly thicker the more cards it holds.
-    private func stack(_ cards: [Card], at origin: CGPoint, isFaceUp: Bool) -> [CardPlacement] {
-        cards.enumerated().map { index, card in
+    private func stack(_ cards: [Card], in pile: Pile, isFaceUp: Bool) -> [CardPlacement] {
+        let origin = origin(of: pile)
+        return cards.enumerated().map { index, card in
             let lift = CGFloat(index / 8) * cardSize.width * 0.016
             return CardPlacement(
                 card: card,
                 isFaceUp: isFaceUp,
+                pile: pile,
+                runLength: cards.count - index,
                 origin: CGPoint(x: origin.x + lift, y: origin.y + lift),
                 zIndex: Double(index),
                 castsShadow: index == 0 || index == cards.count - 1
@@ -92,6 +135,8 @@ struct BoardLayout {
             return CardPlacement(
                 card: card,
                 isFaceUp: true,
+                pile: .waste,
+                runLength: board.waste.count - index,
                 origin: CGPoint(x: origin.x + CGFloat(fanIndex) * cardSize.width * 0.24, y: origin.y),
                 zIndex: Double(index),
                 castsShadow: index == 0 || index >= firstFanned
@@ -99,7 +144,8 @@ struct BoardLayout {
         }
     }
 
-    private func tableau(_ column: Column, at origin: CGPoint) -> [CardPlacement] {
+    private func tableau(_ column: Column, in pile: Pile) -> [CardPlacement] {
+        let origin = origin(of: pile)
         var faceDownStep = cardSize.height * 0.1
         var faceUpStep = cardSize.height * 0.26
         let faceDownSteps = CGFloat(column.faceDown.count)
@@ -123,10 +169,16 @@ struct BoardLayout {
             return CardPlacement(
                 card: card,
                 isFaceUp: isFaceUp,
+                pile: pile,
+                runLength: cards.count - index,
                 origin: CGPoint(x: origin.x, y: y),
                 zIndex: Double(index),
                 castsShadow: true
             )
         }
     }
+}
+
+extension Pile {
+    static let dropTargets: [Pile] = (0..<4).map(Pile.foundation) + (0..<7).map(Pile.tableau)
 }

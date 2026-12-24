@@ -32,6 +32,21 @@ struct CardView: View {
     }
 }
 
+/// A card that turns over in 3D as its angle animates between face up (0°) and face down (180°).
+@Animatable
+struct FlippingCard: View {
+    @AnimatableIgnored var card: Card
+    var angle: Double
+    @AnimatableIgnored var castsShadow: Bool
+
+    var body: some View {
+        let isFaceUp = angle < 90
+        CardView(card: card, isFaceUp: isFaceUp, castsShadow: castsShadow)
+            // Past the halfway point, turn the back the other way so it isn't mirrored.
+            .rotation3DEffect(.degrees(isFaceUp ? angle : angle - 180), axis: (x: 0, y: 1, z: 0), perspective: 0.3)
+    }
+}
+
 enum CardPalette {
     static let paper = Color(red: 0.995, green: 0.99, blue: 0.975)
     static let ink = Color(red: 0.10, green: 0.10, blue: 0.13)

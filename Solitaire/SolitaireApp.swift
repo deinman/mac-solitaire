@@ -2,10 +2,26 @@ import SwiftUI
 
 @main
 struct SolitaireApp: App {
+    @State private var model = GameModel()
+
     var body: some Scene {
         Window("Solitaire", id: "game") {
-            GameView()
+            GameView(model: model)
         }
         .defaultSize(width: 960, height: 760)
+        .commands {
+            CommandGroup(replacing: .newItem) {
+                Button("New Game", action: model.newGame)
+                    .keyboardShortcut("n")
+            }
+            CommandGroup(replacing: .undoRedo) {
+                Button("Undo", action: model.undo)
+                    .keyboardShortcut("z")
+                    .disabled(!model.game.canUndo)
+                Button("Redo", action: model.redo)
+                    .keyboardShortcut("z", modifiers: [.command, .shift])
+                    .disabled(!model.game.canRedo)
+            }
+        }
     }
 }
