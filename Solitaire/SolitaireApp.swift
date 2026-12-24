@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct SolitaireApp: App {
     @State private var model = GameModel()
+    @State private var updater = Updater()
 
     var body: some Scene {
         Window("Solitaire", id: "game") {
@@ -13,6 +14,12 @@ struct SolitaireApp: App {
         }
         .defaultSize(width: 960, height: 760)
         .commands {
+            CommandGroup(after: .appInfo) {
+                if updater.isAvailable {
+                    Button("Check for Updates…", action: updater.checkForUpdates)
+                        .disabled(!updater.canCheckForUpdates)
+                }
+            }
             CommandGroup(replacing: .newItem) {
                 Button("New Game", action: model.newGame)
                     .keyboardShortcut("n")
