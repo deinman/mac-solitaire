@@ -7,6 +7,9 @@ struct SolitaireApp: App {
     var body: some Scene {
         Window("Solitaire", id: "game") {
             GameView(model: model)
+                // Closing the game quits, even with Settings open. Otherwise the app could quit later
+                // with no game window, and macOS would keep launching it that way.
+                .onDisappear { NSApp.terminate(nil) }
         }
         .defaultSize(width: 960, height: 760)
         .commands {
