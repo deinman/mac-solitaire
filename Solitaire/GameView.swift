@@ -4,10 +4,17 @@ import SwiftUI
 struct GameView: View {
     var model: GameModel
     @Environment(\.appearsActive) private var appearsActive
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isShowingCascade = false
     @State private var isShowingWin = false
 
     var body: some View {
         BoardView(model: model)
+            .overlay {
+                if isShowingCascade {
+                    WinCascade(board: model.game.board) { isShowingWin = true }
+                }
+            }
             .background { Felt().ignoresSafeArea() }
             .frame(minWidth: 560, minHeight: 460)
             .navigationSubtitle(status)
@@ -15,13 +22,27 @@ struct GameView: View {
             // The table is always dark green, so window text needs to be light.
             .preferredColorScheme(.dark)
             .task(id: appearsActive) { await runClock() }
-            .onChange(of: model.game.isWon) { _, isWon in isShowingWin = isWon }
+            .task(id: model.game.isWon) { await celebrate() }
             .alert("You won!", isPresented: $isShowingWin) {
                 Button("New Game", action: model.newGame)
                 Button("Close", role: .cancel) {}
             } message: {
                 Text(status)
             }
+    }
+
+    /// Plays the win animation, which leads to the dialog, or clears both for a new game.
+    private func celebrate() async {
+        isShowingCascade = false
+        isShowingWin = false
+        guard model.game.isWon else { return }
+        // Let the last card land first.
+        do { try await Task.sleep(for: .seconds(0.6)) } catch { return }
+        if reduceMotion {
+            isShowingWin = true
+        } else {
+            isShowingCascade = true
+        }
     }
 
     /// Ticks once a second, pausing while another app is in front.

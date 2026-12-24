@@ -22,6 +22,11 @@ struct SolitaireApp: App {
                     .keyboardShortcut("z", modifiers: [.command, .shift])
                     .disabled(!model.game.canRedo)
             }
+            #if DEBUG
+            CommandMenu("Debug") {
+                Button("Win Now", action: model.winNow)
+            }
+            #endif
         }
 
         Settings {

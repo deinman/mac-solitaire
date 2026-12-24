@@ -137,6 +137,16 @@ final class GameModel {
     }
 }
 
+#if DEBUG
+extension GameModel {
+    /// Replaces the current game with a finished one, to see the win animation.
+    func winNow() {
+        let foundations = Suit.allCases.map { suit in Rank.allCases.map { Card($0, suit) } }
+        animate { $0 = Game(board: Board(foundations: foundations), options: $0.options) }
+    }
+}
+#endif
+
 // MARK: - Saving
 
 private extension GameModel {
