@@ -85,6 +85,8 @@ swift test --package-path KlondikeEngine
 
 The app itself doesn't have automated tests yet.
 
+See [MAINTAINING.md](MAINTAINING.md) for how to make a release, and what to be careful of when changing the code.
+
 ## License
 
 This project, including the card art, is in the public domain under the [Unlicense](LICENSE).
