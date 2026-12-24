@@ -264,6 +264,41 @@ private let untimed = Options(draw: .one, isTimed: false)
     }
 }
 
+@Suite struct SavingTests {
+    @Test func cardsSurviveARoundTrip() throws {
+        let data = try JSONEncoder().encode(Card.deck)
+        #expect(try JSONDecoder().decode([Card].self, from: data) == Card.deck)
+    }
+
+    @Test(arguments: ["[52]", "[-1]"])
+    func unknownCardsAreRejected(json: String) {
+        #expect(throws: DecodingError.self) {
+            try JSONDecoder().decode([Card].self, from: Data(json.utf8))
+        }
+    }
+
+    @Test func damagedBoardsAreDetected() {
+        let board = Game(seed: 1).board
+        #expect(board.isIntact)
+
+        var missing = board
+        missing.stock.removeLast()
+        #expect(!missing.isIntact)
+
+        var duplicated = board
+        duplicated.stock[0] = duplicated.stock[1]
+        #expect(!duplicated.isIntact)
+
+        var badFan = board
+        badFan.wasteFanCount = 3
+        #expect(!badFan.isIntact)
+
+        var missingColumn = board
+        missingColumn.stock += missingColumn.tableau.removeFirst().faceUp
+        #expect(!missingColumn.isIntact)
+    }
+}
+
 @Suite struct PlaythroughTests {
     /// Plays pseudo-random legal moves, checking that no card is ever lost, duplicated,
     /// or stacked illegally, then undoes everything back to the deal.
@@ -289,6 +324,7 @@ private let untimed = Options(draw: .one, isTimed: false)
 
             let cards = allCards(game.board)
             #expect(cards.count == 52 && Set(cards).count == 52)
+            #expect(game.board.isIntact)
             for column in game.board.tableau {
                 #expect(!column.faceUp.isEmpty || column.faceDown.isEmpty)
                 #expect(zip(column.faceUp, column.faceUp.dropFirst()).allSatisfy { $1.stacks(on: $0) })

@@ -59,6 +59,22 @@ public struct Board: Codable, Hashable, Sendable {
         return Board(stock: stock, tableau: tableau)
     }
 
+    /// Whether every card is present exactly once and the piles are well formed.
+    /// Always true in a dealt game, but a saved one could have been damaged.
+    public var isIntact: Bool {
+        guard foundations.count == 4, tableau.count == 7, (0...waste.count).contains(wasteFanCount) else { return false }
+        let cards = stock + waste + foundations.joined() + tableau.flatMap { $0.faceDown + $0.faceUp }
+        return cards.count == Card.deck.count
+            && Set(cards).count == cards.count
+            && tableau.allSatisfy { column in
+                (!column.faceUp.isEmpty || column.faceDown.isEmpty)
+                    && zip(column.faceUp, column.faceUp.dropFirst()).allSatisfy { $1.stacks(on: $0) }
+            }
+            && foundations.allSatisfy { cards in
+                cards.enumerated().allSatisfy { $1.rank.rawValue == $0 + 1 && $1.suit == cards[0].suit }
+            }
+    }
+
     public var isWon: Bool { foundations.allSatisfy { $0.count == 13 } }
 
     /// The top `count` cards of a pile if they can be picked up together.

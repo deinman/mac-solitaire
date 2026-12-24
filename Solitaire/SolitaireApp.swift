@@ -23,5 +23,9 @@ struct SolitaireApp: App {
                     .disabled(!model.game.canRedo)
             }
         }
+
+        Settings {
+            SettingsView(model: model)
+        }
     }
 }

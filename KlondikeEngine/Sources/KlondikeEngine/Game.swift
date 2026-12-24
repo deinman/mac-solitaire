@@ -46,6 +46,11 @@ public struct Game: Codable, Hashable, Sendable {
     public var canUndo: Bool { !past.isEmpty && !isWon }
     public var canRedo: Bool { !future.isEmpty }
 
+    /// Whether every position, including the undo history, is well formed.
+    public var isIntact: Bool {
+        ([current] + past + future).allSatisfy(\.board.isIntact)
+    }
+
     // MARK: Moves
 
     public func isLegal(_ move: Move) -> Bool {

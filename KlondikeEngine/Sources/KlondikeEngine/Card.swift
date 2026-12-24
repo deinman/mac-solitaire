@@ -24,6 +24,22 @@ public struct Card: Codable, Hashable, Identifiable, Sendable {
         Rank.allCases.map { Card($0, suit) }
     }
 
+    // Saved as just its id, which keeps a saved game with a long undo history small.
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let id = try container.decode(Int.self)
+        guard Self.deck.indices.contains(id) else {
+            throw DecodingError.dataCorruptedError(in: container, debugDescription: "No card has id \(id)")
+        }
+        self = Self.deck[id]
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(id)
+    }
+
     /// Whether this card can be placed on `other` in the tableau.
     func stacks(on other: Card) -> Bool {
         suit.isRed != other.suit.isRed && rank.rawValue + 1 == other.rank.rawValue
