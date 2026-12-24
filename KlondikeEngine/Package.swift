@@ -9,7 +9,11 @@ let package = Package(
     ],
     targets: [
         .target(name: "KlondikeEngine"),
-        .testTarget(name: "KlondikeEngineTests", dependencies: ["KlondikeEngine"]),
+        .testTarget(
+            name: "KlondikeEngineTests",
+            dependencies: ["KlondikeEngine"],
+            resources: [.copy("Saves")]
+        ),
     ],
     swiftLanguageModes: [.v6]
 )
