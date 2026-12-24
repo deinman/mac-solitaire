@@ -14,6 +14,9 @@ struct SolitaireApp: App {
         }
         .defaultSize(width: 960, height: 760)
         .commands {
+            CommandGroup(replacing: .appInfo) {
+                Button("About Solitaire", action: AboutPanel.show)
+            }
             CommandGroup(after: .appInfo) {
                 if updater.isAvailable {
                     Button("Check for Updates…", action: updater.checkForUpdates)

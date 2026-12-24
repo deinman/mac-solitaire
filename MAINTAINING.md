@@ -99,6 +99,10 @@ If the feed ever has to move, first publish one more release here with the new a
 - **Keep the `-spks` and `-spki` entries in the entitlements.** Sparkle needs them to install updates from a sandboxed app.
 - **Keep `SPARKLE_FEED_URL` blank in the project.** The release script fills it in, so copies built from source don't replace themselves with a release.
 
+### Sparkle
+
+- **When you update Sparkle, copy its `LICENSE` over `Solitaire/Sparkle License.txt`.** Its terms require the notices to ship with the app.
+
 ### Art
 
 - **Only use original art.** Microsoft's card designs are copyrighted.
