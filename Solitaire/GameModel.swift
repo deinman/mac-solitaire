@@ -20,6 +20,7 @@ final class GameModel {
         self.defaults = defaults
         options = Options(defaults: defaults)
         keepsVegasTotal = defaults.bool(forKey: DefaultsKey.keepsVegasTotal)
+        cardBack = defaults.string(forKey: DefaultsKey.cardBack).flatMap(CardBackStyle.init) ?? .lattice
         game = Game()
         if let saved = store.load() {
             game = saved
@@ -43,6 +44,7 @@ final class GameModel {
         defaults = UserDefaults()
         options = game.options
         keepsVegasTotal = false
+        cardBack = .lattice
         self.game = game
     }
 
@@ -64,6 +66,12 @@ final class GameModel {
             guard keepsVegasTotal != oldValue, store != nil else { return }
             defaults.set(keepsVegasTotal, forKey: DefaultsKey.keepsVegasTotal)
             if !game.hasStarted { animate { $0 = nextGame(seed: $0.seed) } }
+        }
+    }
+
+    var cardBack: CardBackStyle {
+        didSet {
+            if store != nil { defaults.set(cardBack.rawValue, forKey: DefaultsKey.cardBack) }
         }
     }
 
@@ -172,6 +180,7 @@ private enum DefaultsKey {
     static let isTimed = "timed"
     static let keepsVegasTotal = "keepVegasTotal"
     static let vegasTotal = "vegasTotal"
+    static let cardBack = "cardBack"
 }
 
 private extension Options {

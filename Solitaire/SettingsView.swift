@@ -6,6 +6,9 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            Section("Card Back") {
+                CardBackPicker(selection: $model.cardBack)
+            }
             Section {
                 Picker("Draw", selection: $model.options.draw) {
                     Text("One card").tag(DrawMode.one)
@@ -23,6 +26,8 @@ struct SettingsView: View {
                     }
                 }
                 Toggle("Timed game", isOn: $model.options.isTimed)
+            } header: {
+                Text("Rules")
             } footer: {
                 if model.hasPendingOptions {
                     HStack {
@@ -35,8 +40,37 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 400)
+        .frame(width: 460)
         .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// A row of card backs to choose from.
+private struct CardBackPicker: View {
+    @Binding var selection: CardBackStyle
+
+    var body: some View {
+        HStack(spacing: 10) {
+            ForEach(CardBackStyle.allCases) { style in
+                let isSelected = style == selection
+                Button {
+                    selection = style
+                } label: {
+                    CardView(card: Card(.ace, .spades), isFaceUp: false)
+                        .environment(\.cardBackStyle, style)
+                        .aspectRatio(BoardLayout.cardAspect, contentMode: .fit)
+                        .padding(4)
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 7)
+                                .strokeBorder(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.clear), lineWidth: 2.5)
+                        }
+                }
+                .buttonStyle(.plain)
+                .help(style.name)
+                .accessibilityLabel(style.name)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
     }
 }
 

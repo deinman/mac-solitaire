@@ -9,6 +9,7 @@ struct CardView: View {
     var card: Card
     var isFaceUp: Bool
     var castsShadow = true
+    @Environment(\.cardBackStyle) private var backStyle
 
     var body: some View {
         Canvas { context, size in
@@ -18,7 +19,7 @@ struct CardView: View {
             if isFaceUp {
                 CardFace(card: card, size: size).draw(in: context)
             } else {
-                CardBack(size: size).draw(in: context)
+                CardBack(style: backStyle, size: size).draw(in: context)
             }
             let edge = Path(
                 roundedRect: bounds.insetBy(dx: 0.25, dy: 0.25),

@@ -10,6 +10,7 @@ struct GameView: View {
 
     var body: some View {
         BoardView(model: model)
+            .environment(\.cardBackStyle, model.cardBack)
             .overlay {
                 if isShowingCascade {
                     WinCascade(board: model.game.board) { isShowingWin = true }
