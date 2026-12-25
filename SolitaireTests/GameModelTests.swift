@@ -167,6 +167,22 @@ private func post(_ name: Notification.Name) {
         #expect(savedTotal == 248)
     }
 
+    @Test func settingWaitsForTheNextGameOnceStarted() {
+        let model = launch(keepingTotal: false)
+        model.keepsVegasTotal = true
+        #expect(!model.hasPendingOptions)
+
+        model.perform(.draw)
+        model.keepsVegasTotal = false
+        #expect(model.hasPendingOptions)
+        model.keepsVegasTotal = true
+        #expect(!model.hasPendingOptions)
+
+        model.keepsVegasTotal = false
+        model.newGame()
+        #expect(!model.hasPendingOptions)
+    }
+
     @Test func resetsBeforeTheFirstMove() {
         let model = launch(keepingTotal: true)
         model.resetVegasTotal()

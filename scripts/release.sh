@@ -17,6 +17,9 @@ step() { printf '\n==> %s\n' "$*"; }
 warn() { printf 'warning: %s\n' "$*" >&2; }
 fail() { printf 'error: %s\n' "$*" >&2; exit 1; }
 
+# Commands without their own message still say where the script stopped.
+trap 'printf "error: Stopped at line %s of release.sh\n" "$LINENO" >&2' ERR
+
 # MARK: Arguments
 
 VERSION="${1:-}"
@@ -81,7 +84,8 @@ step "Getting Sparkle"
 PROJECT=(-project Solitaire.xcodeproj -scheme Solitaire -clonedSourcePackagesDirPath "$PACKAGES")
 xcodebuild -resolvePackageDependencies "${PROJECT[@]}" >"$OUT/packages.log" 2>&1 || fail "See $OUT/packages.log"
 
-SETTINGS=$(xcodebuild "${PROJECT[@]}" -configuration Release -showBuildSettings 2>/dev/null)
+SETTINGS=$(xcodebuild "${PROJECT[@]}" -configuration Release -showBuildSettings 2>"$OUT/settings.log") \
+    || fail "Can't read the project's settings. See $OUT/settings.log"
 APP_KEY=$(sed -n 's/^ *SPARKLE_PUBLIC_KEY = //p' <<<"$SETTINGS" | head -1)
 MY_KEY=$("$SPARKLE/generate_keys" --account "$KEY_ACCOUNT" -p) || fail "The update signing key isn't in this Mac's keychain"
 [[ "$APP_KEY" == "$MY_KEY" ]] || fail "The signing key in the keychain doesn't match SPARKLE_PUBLIC_KEY in the project"

@@ -19,7 +19,9 @@ final class GameModel {
         self.store = store
         self.defaults = defaults
         options = Options(defaults: defaults)
-        keepsVegasTotal = defaults.bool(forKey: DefaultsKey.keepsVegasTotal)
+        let keepsVegasTotal = defaults.bool(forKey: DefaultsKey.keepsVegasTotal)
+        self.keepsVegasTotal = keepsVegasTotal
+        dealtKeepingVegasTotal = keepsVegasTotal
         vegasTotal = defaults.integer(forKey: DefaultsKey.vegasTotal)
         cardBack = defaults.string(forKey: DefaultsKey.cardBack).flatMap(CardBackStyle.init) ?? .lattice
         game = Game()
@@ -48,6 +50,7 @@ final class GameModel {
         defaults = UserDefaults()
         options = game.options
         keepsVegasTotal = false
+        dealtKeepingVegasTotal = false
         vegasTotal = 0
         cardBack = .lattice
         self.game = game
@@ -93,8 +96,13 @@ final class GameModel {
         }
     }
 
-    /// Whether the settings differ from the rules of the game being played.
-    var hasPendingOptions: Bool { options != game.options }
+    /// The running total setting when the current game was dealt, or when the app launched if that was later.
+    private var dealtKeepingVegasTotal: Bool
+
+    /// Whether some settings won't take effect until the next game.
+    var hasPendingOptions: Bool {
+        options != game.options || (options.scoring == .vegas && keepsVegasTotal != dealtKeepingVegasTotal)
+    }
 
     // MARK: Playing
 
@@ -107,6 +115,7 @@ final class GameModel {
     /// Deals with the current settings, adding the game being left to the Vegas total.
     private func nextGame(seed: UInt64? = nil) -> Game {
         if keepsVegasTotal, game.options.scoring == .vegas, game.hasStarted { vegasTotal += game.winnings }
+        dealtKeepingVegasTotal = keepsVegasTotal
         return Game(
             seed: seed ?? .random(in: .min ... .max),
             options: options,

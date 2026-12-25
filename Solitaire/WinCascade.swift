@@ -5,7 +5,7 @@ import QuartzCore
 import SwiftUI
 
 /// The bouncing cards shown after a win. Clicking or pressing a key ends it early.
-/// The trails stay on screen until this view goes away.
+/// The trails stay on screen until the window is resized or this view goes away.
 struct WinCascade: NSViewRepresentable {
     var board: Board
     var onFinish: () -> Void
@@ -62,6 +62,16 @@ final class CascadeView: NSView {
         displayLink = nil
         onFinish?()
         onFinish = nil
+    }
+
+    /// Once the animation is over nothing redraws the trails, so clear them rather than let them stretch.
+    override func setFrameSize(_ newSize: NSSize) {
+        if onFinish == nil, newSize != frame.size {
+            layer?.contents = nil
+            front = nil
+            back = nil
+        }
+        super.setFrameSize(newSize)
     }
 
     // MARK: Animating
