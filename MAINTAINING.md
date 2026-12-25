@@ -26,7 +26,11 @@ For the first release, also replace the line in the README that says there's no 
 
 Installed copies check about once a day, download the update in the background, and install it when the app quits.
 
-You don't need to change the version in Xcode. The script sets it from the number you give it, and uses the number of commits as the build number. Everything it makes goes in `build/`, which isn't committed and can be deleted at any time.
+You don't need to change the version in Xcode. The script sets it from the number you give it, and uses the number of commits as the build number. It works in `build/`, which isn't committed and can be deleted at any time.
+
+### Debug symbols
+
+For a real release, the script also saves the build's archive in `~/Library/Developer/Xcode/Archives`, where it shows up in Xcode under Window > Organizer. **Keep the archive for every version you publish.** It has the only copy of the debug symbols, and without them a crash report from that version can't be traced to a line of code. The archives are only on the Mac you released from, so make sure they're backed up. You can delete the ones for drafts you never published.
 
 ## Setup
 

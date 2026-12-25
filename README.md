@@ -77,13 +77,11 @@ The project has two parts:
 | `CardFace.swift`, `CourtFigure.swift`, `CardBack.swift` | Draw the cards |
 | `WinCascade.swift`, `CascadeSimulation.swift` | Run the win animation |
 
-Run the engine's tests with:
+Press ⌘U in Xcode to run all the tests. The app's tests are in `SolitaireTests`, and cover saving, settings, the Vegas total, and where dropped cards land. To run just the engine's tests, which is quicker:
 
 ```sh
 swift test --package-path KlondikeEngine
 ```
-
-The app itself doesn't have automated tests yet.
 
 See [MAINTAINING.md](MAINTAINING.md) for how to make a release, and what to be careful of when changing the code.
 

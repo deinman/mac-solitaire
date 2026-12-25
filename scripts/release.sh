@@ -77,9 +77,6 @@ fi
 
 mkdir -p "$OUT/feed" "$OUT/dmg"
 
-step "Running tests"
-swift test --package-path KlondikeEngine >"$OUT/tests.log" 2>&1 || fail "Tests failed. See $OUT/tests.log"
-
 step "Getting Sparkle"
 PROJECT=(-project Solitaire.xcodeproj -scheme Solitaire -clonedSourcePackagesDirPath "$PACKAGES")
 xcodebuild -resolvePackageDependencies "${PROJECT[@]}" >"$OUT/packages.log" 2>&1 || fail "See $OUT/packages.log"
@@ -88,6 +85,11 @@ SETTINGS=$(xcodebuild "${PROJECT[@]}" -configuration Release -showBuildSettings 
 APP_KEY=$(sed -n 's/^ *SPARKLE_PUBLIC_KEY = //p' <<<"$SETTINGS" | head -1)
 MY_KEY=$("$SPARKLE/generate_keys" --account "$KEY_ACCOUNT" -p) || fail "The update signing key isn't in this Mac's keychain"
 [[ "$APP_KEY" == "$MY_KEY" ]] || fail "The signing key in the keychain doesn't match SPARKLE_PUBLIC_KEY in the project"
+
+step "Running tests"
+swift test --package-path KlondikeEngine >"$OUT/engine-tests.log" 2>&1 || fail "Tests failed. See $OUT/engine-tests.log"
+xcodebuild test "${PROJECT[@]}" -only-testing:SolitaireTests -derivedDataPath "$OUT/TestData" \
+    >"$OUT/app-tests.log" 2>&1 || fail "Tests failed. See $OUT/app-tests.log"
 
 step "Building"
 if [[ -n "$IDENTITY" ]]; then
@@ -132,6 +134,12 @@ ENTITLEMENTS=$(codesign -d --entitlements - --xml "$APP" 2>/dev/null)
 [[ "$ENTITLEMENTS" == *com.apple.security.app-sandbox* ]] || fail "The app isn't sandboxed"
 if [[ -n "$IDENTITY" && "$ENTITLEMENTS" == *get-task-allow* ]]; then fail "The app is signed for debugging"; fi
 
+# Crash reports can only be read with the symbols from this exact build.
+uuid() { dwarfdump --uuid "$1" | awk '{ print $2 }'; }
+APP_UUID=$(uuid "$APP/Contents/MacOS/Solitaire")
+[[ -n "$APP_UUID" && "$APP_UUID" == "$(uuid "$OUT/Solitaire.xcarchive/dSYMs/Solitaire.app.dSYM")" ]] \
+    || fail "The debug symbols don't match the app"
+
 # MARK: Package
 
 step "Making the disk image"
@@ -171,6 +179,12 @@ if $DRY_RUN; then
     echo "$APPCAST"
     exit
 fi
+
+step "Saving the debug symbols"
+ARCHIVE="$HOME/Library/Developer/Xcode/Archives/$(date +%Y-%m-%d)/Solitaire $VERSION ($BUILD) $(date +%H.%M.%S).xcarchive"
+mkdir -p "$(dirname "$ARCHIVE")"
+ditto "$OUT/Solitaire.xcarchive" "$ARCHIVE"
+echo "$ARCHIVE"
 
 step "Uploading a draft to GitHub"
 gh release create "$TAG" "$DMG" "$APPCAST" --repo "$REPO" --draft --target "$COMMIT" \
