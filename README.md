@@ -8,6 +8,12 @@ Classic Klondike solitaire in the spirit of the old Windows game, built as a nat
 
 ![A game in progress](docs/game.png)
 
+## Download
+
+**[Download the latest version](https://github.com/deinman/mac-solitaire/releases/latest)**. It needs macOS 27 or later.
+
+Open the `.dmg` and drag Solitaire to your Applications folder. After that, it keeps itself up to date.
+
 ## Features
 
 - Draw one or draw three
@@ -52,7 +58,7 @@ Standard scores never go below zero. In a timed Standard game, you lose 2 points
 
 ## Building
 
-You'll need macOS 27 and Xcode 27 or later. There's no download yet, so for now you'll need to build the app yourself.
+To build the app yourself, you'll need macOS 27 and Xcode 27 or later.
 
 1. Clone the repository.
 2. Open `Solitaire.xcodeproj`.

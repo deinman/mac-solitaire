@@ -22,8 +22,6 @@ How to release a new version, and the rules that keep updates and saved games wo
 4. Open the draft on the [releases page](https://github.com/deinman/mac-solitaire/releases). Download the `.dmg` from there, install it, and play a few moves.
 5. Fill in what's new, and publish. Leave "Set as a pre-release" off and "Set as the latest release" on.
 
-For the first release, also replace the line in the README that says there's no download yet.
-
 Installed copies check about once a day, download the update in the background, and install it when the app quits.
 
 You don't need to change the version in Xcode. The script sets it from the number you give it, and uses the number of commits as the build number. It works in `build/`, which isn't committed and can be deleted at any time.
