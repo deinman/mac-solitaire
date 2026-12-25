@@ -3,6 +3,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Bindable var model: GameModel
+    @State private var isConfirmingReset = false
 
     var body: some View {
         Form {
@@ -24,6 +25,17 @@ struct SettingsView: View {
                         Text("Keep a running total")
                         Text("Each game costs $52 and pays $5 for every card on the foundations.")
                     }
+                    Button("Reset Running Total…") { isConfirmingReset = true }
+                        .disabled(model.vegasTotal == 0)
+                        .confirmationDialog("Reset your running total to $0?", isPresented: $isConfirmingReset) {
+                            Button("Reset", role: .destructive, action: model.resetVegasTotal)
+                        } message: {
+                            let countsGame = model.keepsVegasTotal && model.game.hasStarted
+                                && model.game.options.scoring == .vegas
+                            Text(countsGame
+                                ? "You can’t undo this. The game you’re playing will count toward the new total."
+                                : "You can’t undo this.")
+                        }
                 }
                 Toggle("Timed game", isOn: $model.options.isTimed)
             } header: {

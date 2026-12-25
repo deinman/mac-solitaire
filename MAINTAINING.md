@@ -84,10 +84,12 @@ If the feed ever has to move, first publish one more release here with the new a
 
 ### Saved games and settings
 
-- **The saved game is `Game` encoded as JSON.** Renaming or removing a stored property in `Game` or any type it contains, such as `Board` or `Options`, or adding a required one, can make older saves unreadable. The app then deals a new game without warning.
+- **The saved game is `Game` encoded as JSON.** Renaming or removing a stored property in `Game` or any type it contains, such as `Board` or `Options`, or adding a required one, can make older saves unreadable. The app then deals a new game without warning, and renames the old save to `Unreadable Game.json` in the same folder. A later version doesn't pick it up by itself, so a fix has to load it, or the player has to rename it back to `Current Game.json` while the app is closed.
 - **Card IDs and the raw values of `Suit`, `Rank`, `DrawMode`, `Scoring`, and `CardBackStyle` are saved too.** Add new ones if you need to, but don't change existing ones. The same goes for the names in `DefaultsKey`.
 - **Don't change the shuffle.** A seed should always produce the same deal.
 - **If a test in `SavedGameTests` fails, fix the code, not the save.** The files in `Saves` stand in for games saved by each version, so a failure means people would lose their games. When you change what's saved, add a new file from that version and keep the old ones.
+
+- **Keep the separate bundle ID for Debug builds** (`com.deinman.Solitaire.debug`). Without it, they share a saved game and settings with the installed app. Previews should use `GameModel(game:)`, which never saves.
 
 ### Windows
 

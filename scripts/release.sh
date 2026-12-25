@@ -62,7 +62,10 @@ else
     RELEASES=$(gh release list --repo "$REPO" --limit 100 --json tagName --jq '.[].tagName') || fail "Can't reach GitHub"
     if grep -qxF "$TAG" <<<"$RELEASES"; then fail "$TAG already exists on GitHub, possibly as a draft"; fi
 
-    if [[ -n "$RELEASES" ]]; then
+    # Drafts don't count here, since the feed only exists once a release is published.
+    PUBLISHED=$(gh release list --repo "$REPO" --limit 1 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[].tagName') \
+        || fail "Can't reach GitHub"
+    if [[ -n "$PUBLISHED" ]]; then
         LIVE_BUILD=$(curl -fsSL "$FEED_URL" | sed -n 's:.*<sparkle\:version>\([0-9]*\)</sparkle\:version>.*:\1:p' | head -1) \
             || fail "Can't read the current feed at $FEED_URL"
         [[ -n "$LIVE_BUILD" ]] || fail "The current feed has no build number"

@@ -41,6 +41,12 @@ public struct Game: Codable, Hashable, Sendable {
 
     public var board: Board { current.board }
     public var score: Int { current.score }
+    /// What the score has changed by since before the deal. In Vegas, that's the money won or lost
+    /// in this game alone, without the bankroll.
+    public var winnings: Int {
+        let start = (past.first ?? current).score
+        return score - start - (options.scoring == .vegas ? 52 : 0)
+    }
     public var elapsedSeconds: Int { current.elapsedSeconds }
     public var isWon: Bool { board.isWon }
     public var canUndo: Bool { !past.isEmpty && !isWon }

@@ -20,12 +20,16 @@ final class GameModel {
         self.defaults = defaults
         options = Options(defaults: defaults)
         keepsVegasTotal = defaults.bool(forKey: DefaultsKey.keepsVegasTotal)
+        vegasTotal = defaults.integer(forKey: DefaultsKey.vegasTotal)
         cardBack = defaults.string(forKey: DefaultsKey.cardBack).flatMap(CardBackStyle.init) ?? .lattice
         game = Game()
         if let saved = store.load() {
             game = saved
             // Nothing is left to play, but a Vegas win still counts toward the total.
-            if saved.isWon { game = nextGame() }
+            if saved.isWon {
+                game = nextGame()
+                save()
+            }
         } else {
             game = nextGame()
         }
@@ -44,6 +48,7 @@ final class GameModel {
         defaults = UserDefaults()
         options = game.options
         keepsVegasTotal = false
+        vegasTotal = 0
         cardBack = .lattice
         self.game = game
     }
@@ -69,6 +74,19 @@ final class GameModel {
         }
     }
 
+    /// Vegas winnings and losses from finished games. Turning off the running total leaves this alone.
+    private(set) var vegasTotal: Int {
+        didSet {
+            if store != nil { defaults.set(vegasTotal, forKey: DefaultsKey.vegasTotal) }
+        }
+    }
+
+    /// Clears the running total. A game in progress still counts toward the new one.
+    func resetVegasTotal() {
+        vegasTotal = 0
+        if !game.hasStarted { animate { $0 = nextGame(seed: $0.seed) } }
+    }
+
     var cardBack: CardBackStyle {
         didSet {
             if store != nil { defaults.set(cardBack.rawValue, forKey: DefaultsKey.cardBack) }
@@ -82,14 +100,18 @@ final class GameModel {
 
     func newGame() {
         animate { $0 = nextGame() }
+        // Save right away, so the game just left can't be counted toward the Vegas total twice.
+        save()
     }
 
-    /// Deals with the current settings, settling up the Vegas total from the game being left.
+    /// Deals with the current settings, adding the game being left to the Vegas total.
     private func nextGame(seed: UInt64? = nil) -> Game {
-        var total = keepsVegasTotal ? defaults.integer(forKey: DefaultsKey.vegasTotal) : 0
-        if keepsVegasTotal, game.options.scoring == .vegas, game.hasStarted { total = game.score }
-        if store != nil { defaults.set(total, forKey: DefaultsKey.vegasTotal) }
-        return Game(seed: seed ?? .random(in: .min ... .max), options: options, bankroll: total)
+        if keepsVegasTotal, game.options.scoring == .vegas, game.hasStarted { vegasTotal += game.winnings }
+        return Game(
+            seed: seed ?? .random(in: .min ... .max),
+            options: options,
+            bankroll: keepsVegasTotal ? vegasTotal : 0
+        )
     }
 
     /// Makes a move if it's legal.

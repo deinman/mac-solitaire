@@ -60,7 +60,7 @@ You'll need macOS 27 and Xcode 27 or later. There's no download yet, so for now 
 
 Xcode downloads [Sparkle](https://sparkle-project.org), which handles app updates, the first time you build. Copies you build yourself don't check for updates.
 
-You don't need an Apple developer account. Debug builds also have a Debug menu with a Win Now command, which shows the win animation. It replaces the game in progress.
+You don't need an Apple developer account. Debug builds also have a Debug menu with a Win Now command, which shows the win animation. It replaces the game in progress. Debug builds keep their own saved game and settings, separate from an installed copy.
 
 ## Development
 

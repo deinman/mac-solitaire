@@ -85,5 +85,5 @@ struct Felt: View {
 }
 
 #Preview {
-    GameView(model: GameModel())
+    GameView(model: GameModel(game: Game()))
 }

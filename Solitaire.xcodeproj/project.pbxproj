@@ -183,7 +183,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 0.1;
-				PRODUCT_BUNDLE_IDENTIFIER = com.deinman.Solitaire;
+				PRODUCT_BUNDLE_IDENTIFIER = com.deinman.Solitaire.debug;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SPARKLE_FEED_URL = "";
 				SPARKLE_PUBLIC_KEY = "gP7O6RzKYGSIr0UlN5cYr/z8saiJ/b2plo3ZY64tOAA=";

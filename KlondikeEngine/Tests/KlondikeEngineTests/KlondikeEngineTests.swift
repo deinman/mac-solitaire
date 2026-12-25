@@ -168,8 +168,12 @@ private let untimed = Options(draw: .one, isTimed: false)
         let board = Board(waste: [Card(.ace, .hearts)])
         var game = Game(board: board, options: Options(scoring: .vegas), bankroll: 20)
         #expect(game.score == -32)
+        #expect(game.winnings == -52)
         game.perform(.cards(from: .waste, to: .foundation(0)))
         #expect(game.score == -27)
+        #expect(game.winnings == -47)
+        game.undo()
+        #expect(game.winnings == -52)
     }
 
     @Test(arguments: [(DrawMode.one, [-100, -200, -300, -390]), (.three, [0, 0, -20, -40])])
